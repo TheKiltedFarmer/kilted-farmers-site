@@ -15,6 +15,8 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else ROOT
 R = lambda p: os.path.join(ROOT, p)
 
 PAGES = json.load(open(R('raw/pages.json')))
+# each recipe page's photos, in recipe order, from the Square editor (the first copy missed most of them)
+RECIPE_IMGS = json.load(open(R('raw/recipe_images.json'))) if os.path.exists(R('raw/recipe_images.json')) else {}
 PRODUCTS = json.load(open(R('raw/products.json')))
 IMGMAP = {k.split('?')[0]: v for k, v in json.load(open(R('raw/images.json'))).items()}
 for f in ['IMG_2036_1709922488', 'IMG_3767_1720398911', 'IMG_0241_1697919747', 'IMG_0505_1699401573']:
@@ -262,6 +264,21 @@ def flavor_pages():
         write('flavors/%s.html' % f['slug'], shell(f['name'], body, pre, active='flavors/', desc=f['desc']))
 
 # ── recipes ──────────────────────────────────────────────────────────────
+def with_photos(slug, h):
+    imgs = [i for i in RECIPE_IMGS.get(slug, []) if os.path.exists(os.path.join(ROOT, 'images', i))]
+    if not imgs: return h
+    h = re.sub(r'<img [^>]*>', '', h)  # the partial copy's photos; the full set goes back in below
+    heads = list(re.finditer(r'</h3>', h))
+    tag = lambda i: '<img src="images/%s" alt="" loading="lazy">' % i
+    if len(heads) >= len(imgs):
+        for m, i in reversed(list(zip(heads, imgs))):
+            h = h[:m.end()] + tag(i) + h[m.end():]
+        return h
+    # more photos than recipes: one per recipe, the rest shown together at the end
+    for m, i in reversed(list(zip(heads, imgs))):
+        h = h[:m.end()] + tag(i) + h[m.end():]
+    return h + '<div class="gallery">' + ''.join(tag(i) for i in imgs[len(heads):]) + '</div>'
+
 def recipe_pages():
     lst = ''.join('<a class="rlink" href="%s.html">%s</a>' % (s, esc(n)) for s, n in recipe_index if s != 'sauce-recipes')
     body = f'''<h1>The Kilted Farmers Pasta Recipes</h1>
@@ -271,7 +288,7 @@ def recipe_pages():
     write('recipes.html', shell('Recipes', body, '', active='recipes.html'))
     for s in RECIPE_SLUGS:
         t = page_title(s)
-        h = clean(PAGES[s]['html'], '')
+        h = with_photos(s, clean(PAGES[s]['html'], ''))
         # Square's "Click to Buy" buttons went to the old shop; point them at the pasta's own page instead
         fl = next((f for f in FLAVORS if recipe_for(f['name']) == s), None)
         to = ('flavors/%s.html' % fl['slug'], 'See our %s' % esc(fl['name'])) if fl else ('flavors/', 'See all our pastas')
