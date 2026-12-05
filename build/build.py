@@ -26,13 +26,16 @@ PHONE = '(517) 630-6066'
 PHONE_TEL = '+15176306066'
 ADDRESS = '119 South Main Street<br>Concord, MI 49237'
 SHARE = 'https://share.thekiltedfarmer.com/'
+SANTA = 'https://thepeoplesvoices.org/Kilted-Santa/'
+SANTA_GIVE = 'https://thepeoplesvoices.org/Kilted-Santa/giveforward.html'
+SANTA_GOFUNDME = 'https://gofund.me/4cf21e0cc'
+NO_SHIP = 'We’re not taking shipping orders right now. Pick up our pasta at our kitchen in Concord, at the farmers markets, or through the Community Share.'
 GIFT = 'https://squareup.com/gift/MLFVC52SQYCHH/order'
 FACEBOOK = 'https://www.facebook.com/thekiltedfarmer'
 TWITTER = 'https://twitter.com/thekiltedfarmer'
 
 INFO_PAGES = [  # (slug, nav label)
     ('about-us', 'About Us'),
-    ('good-deed-loan-pledge', 'Good Deed Loan Pledge'),
     ('adopt-a-hive-program', 'Adopt-A-Hive Program'),
     ('local-suppliers', 'Local Suppliers'),
     ('news-excerpts', 'News'),
@@ -69,7 +72,8 @@ for p in PRODUCTS:
 FLAVORS = sorted(flavors.values(), key=lambda f: f['name'].lower())
 
 # ── recipe pages ─────────────────────────────────────────────────────────
-RECIPE_SLUGS = [k for k in PAGES if k not in dict(INFO_PAGES) and k not in ('home', 'recipes')]
+RETIRED = ('good-deed-loan-pledge',)  # finished projects, no longer on the site
+RECIPE_SLUGS = [k for k in PAGES if k not in dict(INFO_PAGES) and k not in ('home', 'recipes') + RETIRED]
 def page_title(slug):
     return re.sub(r'\s*\|.*$', '', PAGES[slug]['title']).strip()
 
@@ -113,6 +117,7 @@ def local_link(href, pre):
     if path.startswith('s/shop'): return pre + 'flavors/'
     pm = re.match(r'product/([^/]+)', path)
     if pm: return pre + 'flavors/' + (FLAVOR_BY_OLD.get(pm.group(1), '') and FLAVOR_BY_OLD[pm.group(1)] + '.html')
+    if path in RETIRED: return pre + './'
     if path in PAGES or path == 'recipes': return pre + path + '.html'
     return pre + './'
 
@@ -212,6 +217,7 @@ def home():
 <section>
   <h2>Most popular</h2>
   <p>Looking for a pasta flavor we don’t have or have a new pasta flavor idea? <a href="mailto:{EMAIL}">Shoot us an email</a> and we’ll add it!</p>
+  <p class="notice">📦 {NO_SHIP}</p>
   <div class="grid">{''.join(card(f, pre) for f in popular)}</div>
   <p><a class="btn" href="flavors/">View all our pastas</a></p>
 </section>
@@ -241,7 +247,7 @@ def home():
 
 # ── flavors ──────────────────────────────────────────────────────────────
 def flavor_pages():
-    body = '<h1>Our Pastas</h1><p class="lead">Every pasta is made by hand from fresh, locally sourced ingredients and air dried the old-fashioned way. Pick them up at our kitchen in Concord or find us at the farmers markets.</p><div class="grid">%s</div>' % ''.join(card(f, '../') for f in FLAVORS)
+    body = '<h1>Our Pastas</h1><p class="lead">Every pasta is made by hand from fresh, locally sourced ingredients and air dried the old-fashioned way. </p><p class="notice">📦 %s</p><div class="grid">%s</div>' % (esc(NO_SHIP), ''.join(card(f, '../') for f in FLAVORS))
     write('flavors/index.html', shell('Our Pastas', body, '../', active='flavors/'))
     for f in FLAVORS:
         pre = '../'
@@ -251,7 +257,8 @@ def flavor_pages():
         body = f'''<p class="crumb"><a href="./">← All our pastas</a></p>
 <div class="flavor"><div class="fimgs">{imgs}</div>
 <div><h1>{esc(f["name"])}</h1><p>{esc(f["desc"])}</p>{rec}
-<p class="muted">Pick up at our kitchen in Concord or find us at the farmers markets. Questions? Call <a href="tel:{PHONE_TEL}">{PHONE}</a> or <a href="mailto:{EMAIL}">email us</a>.</p></div></div>'''
+<p class="notice">📦 {NO_SHIP}</p>
+<p class="muted">Questions? Call <a href="tel:{PHONE_TEL}">{PHONE}</a> or <a href="mailto:{EMAIL}">email us</a>.</p></div></div>'''
         write('flavors/%s.html' % f['slug'], shell(f['name'], body, pre, active='flavors/', desc=f['desc']))
 
 # ── recipes ──────────────────────────────────────────────────────────────
@@ -267,9 +274,23 @@ def recipe_pages():
         body = '<p class="crumb"><a href="recipes.html">← All recipes</a></p><h1>%s</h1><div class="prose">%s</div>' % (esc(t), clean(PAGES[s]['html'], ''))
         write(s + '.html', shell(t, body, '', active='recipes.html'))
 
+SANTA_NOW = f'''<h2>The Kilted Santa Project 2026</h2>
+<p>Welcome to the 7th annual Kilted Santa Project! This year, families, adopters and ELVES all sign up in one place.</p>
+<div class="santa-links">
+<a class="santa-card" href="{SANTA}#family"><b>🎄 Need a little help this Christmas?</b><span>Sign up your family. Share your kids’ first names, ages and wishes. Photos stay private and are never posted.</span></a>
+<a class="santa-card" href="{SANTA}#adopt"><b>🎁 Adopt a family</b><span>Pick a family and shop their wish list to make their Christmas.</span></a>
+<a class="santa-card" href="{SANTA}#volunteer"><b>🧝 Be one of Santa’s ELVES</b><span>Enthusiastic Loving Volunteers Empowering Santa: Kilted Santas, wrappers, shoppers, drivers and more.</span></a>
+<a class="santa-card" href="{SANTA_GOFUNDME}"><b>💝 Chip in</b><span>Give to the Kilted Santa GoFundMe. It all goes to gifts, clothes and essentials for families.</span></a>
+<a class="santa-card" href="{SANTA_GIVE}"><b>🙌 Give it forward</b><span>Ways your family can help others this season, from bell ringing to warm-up bags.</span></a>
+</div>
+<p>Deliveries happen on or just before Christmas Eve. We work hard to match every family, but we can’t promise every family gets adopted, so the more adopters and ELVES who join, the more families we can reach.</p>
+<p><a class="btn" href="{SANTA}">Go to the Kilted Santa sign-up page</a></p>'''
+
 def info_pages():
     for s, label in INFO_PAGES:
         h = clean(PAGES[s]['html'], '')
+        if s == 'the-kilted-santa-project':
+            h = h.split('<h2>The Kilted Santa Project 2024</h2>')[0].rstrip() + '\n' + SANTA_NOW
         body = ('<h1>%s</h1>' % esc(page_title(s)) if not re.match(r'\s*(<img[^>]*>\s*)?<h2>', h) else '') + '<div class="prose">%s</div>' % h
         write(s + '.html', shell(page_title(s), body, '', active=s + '.html'))
 
