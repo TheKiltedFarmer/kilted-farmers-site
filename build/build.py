@@ -271,7 +271,12 @@ def recipe_pages():
     write('recipes.html', shell('Recipes', body, '', active='recipes.html'))
     for s in RECIPE_SLUGS:
         t = page_title(s)
-        body = '<p class="crumb"><a href="recipes.html">← All recipes</a></p><h1>%s</h1><div class="prose">%s</div>' % (esc(t), clean(PAGES[s]['html'], ''))
+        h = clean(PAGES[s]['html'], '')
+        # Square's "Click to Buy" buttons went to the old shop; point them at the pasta's own page instead
+        fl = next((f for f in FLAVORS if recipe_for(f['name']) == s), None)
+        to = ('flavors/%s.html' % fl['slug'], 'See our %s' % esc(fl['name'])) if fl else ('flavors/', 'See all our pastas')
+        h = re.sub(r'<a class="btn" href="[^"]*">\s*Click to Buy\s*</a>', '<a class="btn" href="%s">%s</a>' % to, h)
+        body = '<p class="crumb"><a href="recipes.html">← All recipes</a></p><h1>%s</h1><div class="prose">%s</div>' % (esc(t), h)
         write(s + '.html', shell(t, body, '', active='recipes.html'))
 
 SANTA_NOW = f'''<h2>The Kilted Santa Project 2026</h2>
