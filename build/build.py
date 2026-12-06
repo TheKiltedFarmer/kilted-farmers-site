@@ -35,7 +35,7 @@ AMAZON = lambda q: 'https://www.amazon.com/s?k=' + q.replace(' ', '+') + '&i=str
 BOOKS = [
     ('The Universe’s Guide to Being a Good Human', 'A funny, warm little guide to being a better human, full of laughs and things worth thinking about.', AUTHOR_PAGE),
     ('The Accuser', 'A novel told by Satan himself: how ownership became the trap, and the one man who decides to build a world without it.', AUTHOR_PAGE),
-    ('The World We Choose', 'A look at the world we could build together if survival weren’t for sale.', AMAZON('The World We Choose Justin Doyle Fairchild')),
+    ('The World We Choose', 'A look at the world we could build together if survival weren’t for sale.', 'https://a.co/d/007noScc'),
 ]
 PODCAST = [('Spotify', 'https://open.spotify.com/show/3GLBhspO4o9qGaOY7P0kK0'), ('Apple Podcasts', 'https://podcasts.apple.com/podcast/id1816647361')]
 MUSIC = [('Listen on Spotify, Apple Music & more', 'https://distrokid.com/hyperfollow/everydaycitizens/millenial-feels')]
