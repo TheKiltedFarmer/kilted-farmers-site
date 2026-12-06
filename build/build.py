@@ -239,9 +239,9 @@ def home():
   <p><a class="btn" href="{SHARE}">Join the Community Share</a></p>
 </section>
 <section class="feature-plain">
-  <h2>Want our pasta to cost less?</h2>
-  <p>Every book that sells and every episode or song someone listens to helps support our family, and the less we need to make from pasta to get by, the lower we can keep our prices.</p>
-  <p><a class="btn" href="books-music-podcast.html">See Justin’s books, music &amp; podcast</a></p>
+  <h2>More from Justin</h2>
+  <p>Besides pasta, Justin writes books and hosts a podcast. Every read, listen and share helps support our family.</p>
+  <p><a class="btn" href="books-music-podcast.html">See his books, music &amp; podcast</a></p>
 </section>
 <section>
   <h2>For amazing recipes to match our pastas</h2>
@@ -334,20 +334,16 @@ def more_page():
     books = ''.join(f'<a class="santa-card book" href="{u}"><b>📖 {esc(t)}</b><span>{esc(d)}</span></a>' for t, d, u in BOOKS)
     pod = ' '.join(f'<a class="btn" href="{u}">Listen on {esc(l)}</a>' for l, u in PODCAST)
     music = (' '.join(f'<a class="btn" href="{u}">{esc(l)}</a>' for l, u in MUSIC)) if MUSIC else ''
-    body = f'''<h1>Want our pasta to cost less?</h1>
-<p class="lead">Here’s a way to help that costs you next to nothing.</p>
-<div class="prose">
-<p>Our pasta has to support our family. That’s why it costs what it does. But pasta isn’t the only thing Justin makes. He writes books, records a podcast and makes music. Every book that sells and every listen adds a little to what our family brings in, and the more that comes in from those, the less we have to make from pasta to get by. That means lower prices for you.</p>
-<p>So if you enjoy a good read or something to listen to on the drive, here’s where to find them.</p>
-</div>
+    body = f'''<h1>More from Justin</h1>
+<p class="lead">Besides pasta, Justin writes books and hosts a podcast. Every read, listen and share helps support our family.</p>
 <h2>📚 Books</h2>
 <div class="santa-links">{books}</div>
 <h2>🎙️ Living Unchained, the podcast</h2>
 <p>Justin’s podcast about life beyond money: community, giving, and building a world where survival isn’t for sale.</p>
 <p>{pod}</p>
 {('<h2>🎵 Everyday Citizens, the music</h2><p>Songs made from Justin’s own poetry, across all kinds of styles.</p><p>' + music + '</p>') if music else ''}
-<div class="prose"><p class="notice">Can’t buy right now? Following, sharing, or leaving an honest review helps just as much. It’s how other people find them.</p></div>'''
-    write('books-music-podcast.html', shell('Books, Music & Podcast', body, '', active='books-music-podcast.html', desc='Support The Kilted Farmers and help keep our pasta prices low by checking out Justin Fairchild’s books, podcast and music.'))
+<div class="prose"><p class="notice">Following, sharing or leaving an honest review helps a lot too. It’s how other people find them.</p></div>'''
+    write('books-music-podcast.html', shell('Books, Music & Podcast', body, '', active='books-music-podcast.html', desc='Books, the Living Unchained podcast and music from Justin Fairchild of The Kilted Farmers.'))
 
 def extras():
     # old Square addresses (/s/shop, /product/...) land on the matching new page
