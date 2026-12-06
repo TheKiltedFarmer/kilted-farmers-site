@@ -29,6 +29,15 @@ PHONE_TEL = '+15176306066'
 ADDRESS = '119 South Main Street<br>Concord, MI 49237'
 SHARE = 'https://share.thekiltedfarmer.com/'
 SANTA = 'https://thepeoplesvoices.org/Kilted-Santa/'
+# Justin's books, music and podcast: every bit they earn means less the pasta has to
+AMAZON = lambda q: 'https://www.amazon.com/s?k=' + q.replace(' ', '+') + '&i=stripbooks'
+BOOKS = [
+    ('The Universe’s Guide to Being a Good Human', 'A funny, warm little guide to being a better human, full of laughs and things worth thinking about.', AMAZON('Universes Guide to Being a Good Human Justin Fairchild')),
+    ('The Accuser', 'A novel told by Satan himself: how ownership became the trap, and the one man who decides to build a world without it.', AMAZON('The Accuser Justin Fairchild')),
+    ('The World We Choose', 'A look at the world we could build together if survival weren’t for sale.', AMAZON('The World We Choose Justin Doyle Fairchild')),
+]
+PODCAST = [('Spotify', 'https://open.spotify.com/show/3GLBhspO4o9qGaOY7P0kK0'), ('Apple Podcasts', 'https://podcasts.apple.com/podcast/id1816647361')]
+MUSIC = []  # (label, url) for Everyday Citizens, once there's a link to share
 SANTA_GIVE = 'https://thepeoplesvoices.org/Kilted-Santa/giveforward.html'
 SANTA_GOFUNDME = 'https://gofund.me/4cf21e0cc'
 NO_SHIP = 'We’re not taking shipping orders right now. Pick up our pasta at our kitchen in Concord, at the farmers markets, or through the Community Share.'
@@ -146,7 +155,7 @@ def clean(h, pre):
     return h.strip()
 
 # ── page shell ───────────────────────────────────────────────────────────
-NAV = [('./', 'Home'), ('flavors/', 'Our Pastas'), ('recipes.html', 'Recipes'), (SHARE, 'Community Share')] + \
+NAV = [('./', 'Home'), ('flavors/', 'Our Pastas'), ('recipes.html', 'Recipes'), (SHARE, 'Community Share'), ('books-music-podcast.html', 'Books, Music & Podcast')] + \
       [(s + '.html', l) for s, l in INFO_PAGES] + [(GIFT, 'Gift Card')]
 
 def shell(title, body, pre, active='', desc='Handmade, flavored pastas made from locally sourced ingredients in Concord, Michigan.', wide=False):
@@ -228,6 +237,11 @@ def home():
   <h2>The Community Share</h2>
   <p>Fresh traditional pasta from our kitchen in Concord, prepaid and picked up each week. The more neighbors who join, the lower the price for everyone.</p>
   <p><a class="btn" href="{SHARE}">Join the Community Share</a></p>
+</section>
+<section class="feature-plain">
+  <h2>Want our pasta to cost less?</h2>
+  <p>Every book that sells and every episode or song someone listens to helps support our family, and the less we need to make from pasta to get by, the lower we can keep our prices.</p>
+  <p><a class="btn" href="books-music-podcast.html">See Justin’s books, music &amp; podcast</a></p>
 </section>
 <section>
   <h2>For amazing recipes to match our pastas</h2>
@@ -316,6 +330,25 @@ def info_pages():
         body = ('<h1>%s</h1>' % esc(page_title(s)) if not re.match(r'\s*(<img[^>]*>\s*)?<h2>', h) else '') + '<div class="prose">%s</div>' % h
         write(s + '.html', shell(page_title(s), body, '', active=s + '.html'))
 
+def more_page():
+    books = ''.join(f'<a class="santa-card book" href="{u}"><b>📖 {esc(t)}</b><span>{esc(d)}</span></a>' for t, d, u in BOOKS)
+    pod = ' '.join(f'<a class="btn" href="{u}">Listen on {esc(l)}</a>' for l, u in PODCAST)
+    music = (' '.join(f'<a class="btn" href="{u}">{esc(l)}</a>' for l, u in MUSIC)) if MUSIC else ''
+    body = f'''<h1>Want our pasta to cost less?</h1>
+<p class="lead">Here’s a way to help that costs you next to nothing.</p>
+<div class="prose">
+<p>Our pasta has to support our family. That’s why it costs what it does. But pasta isn’t the only thing Justin makes. He writes books, records a podcast and makes music. Every book that sells and every listen adds a little to what our family brings in, and the more that comes in from those, the less we have to make from pasta to get by. That means lower prices for you.</p>
+<p>So if you enjoy a good read or something to listen to on the drive, here’s where to find them.</p>
+</div>
+<h2>📚 Books</h2>
+<div class="santa-links">{books}</div>
+<h2>🎙️ Living Unchained, the podcast</h2>
+<p>Justin’s podcast about life beyond money: community, giving, and building a world where survival isn’t for sale.</p>
+<p>{pod}</p>
+{('<h2>🎵 Everyday Citizens, the music</h2><p>Songs made from Justin’s own poetry, across all kinds of styles.</p><p>' + music + '</p>') if music else ''}
+<div class="prose"><p class="notice">Can’t buy right now? Following, sharing, or leaving an honest review helps just as much. It’s how other people find them.</p></div>'''
+    write('books-music-podcast.html', shell('Books, Music & Podcast', body, '', active='books-music-podcast.html', desc='Support The Kilted Farmers and help keep our pasta prices low by checking out Justin Fairchild’s books, podcast and music.'))
+
 def extras():
     # old Square addresses (/s/shop, /product/...) land on the matching new page
     old = json.dumps(FLAVOR_BY_OLD)
@@ -329,6 +362,6 @@ if(m)location.replace('/flavors/'+(old[m[1]]?old[m[1]]+'.html':''));else if(/^\\
         shutil.copytree(os.path.join(ROOT, 'images'), os.path.join(OUT, 'images'))
     write('.nojekyll', '')
 
-home(); flavor_pages(); recipe_pages(); info_pages(); extras()
+home(); flavor_pages(); recipe_pages(); info_pages(); more_page(); extras()
 print('flavors', len(FLAVORS), 'recipe pages', len(RECIPE_SLUGS), 'matched recipes', sum(1 for f in FLAVORS if recipe_for(f['name'])))
 print('no recipe match:', [f['name'] for f in FLAVORS if not recipe_for(f['name'])])
