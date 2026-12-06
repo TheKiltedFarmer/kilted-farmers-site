@@ -30,14 +30,15 @@ ADDRESS = '119 South Main Street<br>Concord, MI 49237'
 SHARE = 'https://share.thekiltedfarmer.com/'
 SANTA = 'https://thepeoplesvoices.org/Kilted-Santa/'
 # Justin's books, music and podcast: every bit they earn means less the pasta has to
+AUTHOR_PAGE = 'https://www.amazon.com/author/justinfairchild'
 AMAZON = lambda q: 'https://www.amazon.com/s?k=' + q.replace(' ', '+') + '&i=stripbooks'
 BOOKS = [
-    ('The Universe’s Guide to Being a Good Human', 'A funny, warm little guide to being a better human, full of laughs and things worth thinking about.', AMAZON('Universes Guide to Being a Good Human Justin Fairchild')),
-    ('The Accuser', 'A novel told by Satan himself: how ownership became the trap, and the one man who decides to build a world without it.', AMAZON('The Accuser Justin Fairchild')),
+    ('The Universe’s Guide to Being a Good Human', 'A funny, warm little guide to being a better human, full of laughs and things worth thinking about.', AUTHOR_PAGE),
+    ('The Accuser', 'A novel told by Satan himself: how ownership became the trap, and the one man who decides to build a world without it.', AUTHOR_PAGE),
     ('The World We Choose', 'A look at the world we could build together if survival weren’t for sale.', AMAZON('The World We Choose Justin Doyle Fairchild')),
 ]
 PODCAST = [('Spotify', 'https://open.spotify.com/show/3GLBhspO4o9qGaOY7P0kK0'), ('Apple Podcasts', 'https://podcasts.apple.com/podcast/id1816647361')]
-MUSIC = []  # (label, url) for Everyday Citizens, once there's a link to share
+MUSIC = [('Listen on Spotify, Apple Music & more', 'https://distrokid.com/hyperfollow/everydaycitizens/millenial-feels')]
 SANTA_GIVE = 'https://thepeoplesvoices.org/Kilted-Santa/giveforward.html'
 SANTA_GOFUNDME = 'https://gofund.me/4cf21e0cc'
 NO_SHIP = 'We’re not taking shipping orders right now. Pick up our pasta at our kitchen in Concord, at the farmers markets, or through the Community Share.'
@@ -240,7 +241,7 @@ def home():
 </section>
 <section class="feature-plain">
   <h2>More from Justin</h2>
-  <p>Besides pasta, Justin writes books and hosts a podcast. Every read, listen and share helps support our family.</p>
+  <p>Besides pasta, Justin writes books, makes music and hosts a podcast. Every read, listen and share helps support our family.</p>
   <p><a class="btn" href="books-music-podcast.html">See his books, music &amp; podcast</a></p>
 </section>
 <section>
@@ -335,13 +336,14 @@ def more_page():
     pod = ' '.join(f'<a class="btn" href="{u}">Listen on {esc(l)}</a>' for l, u in PODCAST)
     music = (' '.join(f'<a class="btn" href="{u}">{esc(l)}</a>' for l, u in MUSIC)) if MUSIC else ''
     body = f'''<h1>More from Justin</h1>
-<p class="lead">Besides pasta, Justin writes books and hosts a podcast. Every read, listen and share helps support our family.</p>
+<p class="lead">Besides pasta, Justin writes books, makes music and hosts a podcast. Every read, listen and share helps support our family.</p>
 <h2>📚 Books</h2>
 <div class="santa-links">{books}</div>
+<p><a class="btn" href="{AUTHOR_PAGE}">See all of Justin’s books on Amazon</a></p>
 <h2>🎙️ Living Unchained, the podcast</h2>
 <p>Justin’s podcast about life beyond money: community, giving, and building a world where survival isn’t for sale.</p>
 <p>{pod}</p>
-{('<h2>🎵 Everyday Citizens, the music</h2><p>Songs made from Justin’s own poetry, across all kinds of styles.</p><p>' + music + '</p>') if music else ''}
+{('<h2>🎵 Everyday Citizens, the music</h2><p>Songs made from Justin’s own poetry, across all kinds of styles. Start with <i>Millennial Feels</i>.</p><p>' + music + '</p>') if music else ''}
 <div class="prose"><p class="notice">Following, sharing or leaving an honest review helps a lot too. It’s how other people find them.</p></div>'''
     write('books-music-podcast.html', shell('Books, Music & Podcast', body, '', active='books-music-podcast.html', desc='Books, the Living Unchained podcast and music from Justin Fairchild of The Kilted Farmers.'))
 
