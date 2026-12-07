@@ -36,6 +36,8 @@ BOOKS = [
     ('The Universe’s Guide to Being a Good Human', 'A funny, warm little guide to being a better human, full of laughs and things worth thinking about.', AUTHOR_PAGE),
     ('The Accuser', 'A novel told by Satan himself: how ownership became the trap, and the one man who decides to build a world without it.', AUTHOR_PAGE),
     ('The World We Choose', 'A look at the world we could build together if survival weren’t for sale.', 'https://a.co/d/007noScc'),
+    ('Unchained: Living Without Money (ebook)', 'What life could look like without money, drawn from years of actually living it: giving freely, sharing what we have, and building community around contribution.', 'https://books2read.com/u/3G6AQd'),
+    ('The Contributionist Guidebook (ebook)', 'A practical guide to Contributionism: how to start living by giving, and how to build it into your home and your community.', 'https://books2read.com/u/ml0OpP'),
 ]
 PODCAST = [('Spotify', 'https://open.spotify.com/show/3GLBhspO4o9qGaOY7P0kK0'), ('Apple Podcasts', 'https://podcasts.apple.com/podcast/id1816647361')]
 MUSIC = [('Listen on Spotify, Apple Music & more', 'https://distrokid.com/hyperfollow/everydaycitizens/millenial-feels')]
